@@ -1,0 +1,47 @@
+[
+  {
+    "id": "1a927c93-130d-42fd-a589-64e38172a7a9",
+    "name": "Keyboard",
+    "category": "Electronics",
+    "price": 15000,
+    "inStock": true,
+    "createdAt": "2026-12-20T14:32:56.295Z",
+    "updatedAt": "2026-12-20T14:32:56.295Z"
+  },
+  {
+    "id": "f1dc1962-ca83-44d8-92e6-217fe68aceab",
+    "name": "Mouse",
+    "category": "Electronics",
+    "price": 7500,
+    "inStock": true,
+    "createdAt": "2026-12-20T14:32:56.295Z",
+    "updatedAt": "2026-12-20T14:32:56.295Z"
+  },
+  {
+    "id": "efcda4ec-7ddd-4486-af70-68e98b155f88",
+    "name": "Notebook",
+    "category": "Stationery",
+    "price": 1200,
+    "inStock": true,
+    "createdAt": "2026-12-20T14:32:56.295Z",
+    "updatedAt": "2026-12-20T14:32:56.295Z"
+  },
+  {
+    "id": "7743bb8b-102d-44af-a46b-10c52813e86d",
+    "name": "Water Bottle",
+    "category": "Accessories",
+    "price": 3500,
+    "inStock": false,
+    "createdAt": "2026-12-20T14:32:56.295Z",
+    "updatedAt": "2026-12-20T14:32:56.295Z"
+  },
+  {
+    "id": "c27ea090-8e4e-4598-9cfb-f5945f312f8b",
+    "name": "Desk Lamp",
+    "category": "Home",
+    "price": 8900,
+    "inStock": true,
+    "createdAt": "2026-12-20T14:32:56.295Z",
+    "updatedAt": "2026-12-20T14:32:56.295Z"
+  }
+]
