@@ -1,0 +1,375 @@
+{
+  "info": {
+    "name": "Assignment 2 - Products API (Express)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "createdAt",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "API information",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List products",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter category (case insensitive)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products?category=eLeCtRoNiCs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"Exact category\", function () { const result = pm.response.json(); pm.expect(result.count).to.be.greaterThan(0); result.data.forEach(p => pm.expect(p.category.toLowerCase()).to.eql(\"electronics\")); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create product",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"USB Hub\",\n  \"category\": \"Electronics\",\n  \"price\": 5000,\n  \"inStock\": true,\n  \"id\": \"client-id\",\n  \"createdAt\": \"fake\",\n  \"unknown\": \"ignored\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "const product = pm.response.json().data;",
+              "pm.collectionVariables.set(\"productId\", product.id);",
+              "pm.collectionVariables.set(\"createdAt\", product.createdAt);",
+              "pm.test(\"Location and server fields\", function () { pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/products/\" + product.id); pm.expect(product.id).not.to.eql(\"client-id\"); pm.expect(product.createdAt).not.to.eql(\"fake\"); pm.expect(product).not.to.have.property(\"unknown\"); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get product",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Replace product",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"USB-C Hub\",\n  \"category\": \"Electronics\",\n  \"price\": 6500\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"Optional field removed\", function () { pm.expect(pm.response.json().data).not.to.have.property(\"inStock\"); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update product",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 7000,\n  \"inStock\": false,\n  \"id\": \"fake\",\n  \"createdAt\": \"fake\",\n  \"updatedAt\": \"fake\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"Partial update and protected fields\", function () { const p = pm.response.json().data; pm.expect(p.id).to.eql(pm.collectionVariables.get(\"productId\")); pm.expect(p.createdAt).to.eql(pm.collectionVariables.get(\"createdAt\")); pm.expect(p.updatedAt).not.to.eql(\"fake\"); pm.expect(p.name).to.eql(\"USB-C Hub\"); pm.expect(p.price).to.eql(7000); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete product",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 204\", function () { pm.response.to.have.status(204); });",
+              "pm.test(\"Empty body\", function () { pm.expect(pm.response.text()).to.eql(\"\"); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });",
+              "pm.test(\"Error message\", function () { pm.expect(pm.response.json().error.message).to.eql(\"Invalid JSON in request body\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation error",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": -1,\n  \"inStock\": \"yes\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"All four problems\", function () { pm.expect(pm.response.json().error.details).to.have.lengthOf(4); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Record not found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products/00000000-0000-0000-0000-000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Method not allowed",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 405\", function () { pm.response.to.have.status(405); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"Allow header\", function () { pm.expect(pm.response.headers.get(\"Allow\")).to.eql(\"GET, POST\"); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown route",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/unknown"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"JSON content type\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); });",
+              "pm.test(\"X-Request-Id header\", function () { pm.expect(pm.response.headers.get(\"X-Request-Id\")).to.have.lengthOf(36); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
